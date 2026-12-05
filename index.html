@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shawn Elizey Hotel – Guest Rooms</title>
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--tx:#1f2328;--mu:#6b7280;--bd:#ddd8cc;--ac:#7a5c2e;--red:#c62828;--redbg:#fdecea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17150f;--card:#221f17;--tx:#eee9dc;--mu:#a39d8c;--bd:#3a3528;--ac:#d9b36c;--red:#ff6b6b;--redbg:#3a1c1c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17150f;--card:#221f17;--tx:#eee9dc;--mu:#a39d8c;--bd:#3a3528;--ac:#d9b36c;--red:#ff6b6b;--redbg:#3a1c1c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:900px;margin:0 auto}
+h1{margin:0;font-size:1.5rem;color:var(--ac)}
+.sub{color:var(--mu);font-size:.9rem}
+main{max-width:900px;margin:0 auto;padding:8px 16px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:12px 0}
+label{display:block;font-size:.85rem;color:var(--mu);margin:10px 0 4px}
+input{width:100%;padding:10px;border:1.5px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+input.bad{border-color:var(--red);background:var(--redbg)}
+.row{display:flex;gap:8px;margin-top:6px}.row input{flex:1}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--ac)}
+button.del{background:transparent;color:var(--red);border-color:var(--red);padding:6px 10px;font-size:.85rem}
+.err{color:var(--red);font-size:.85rem;margin-top:6px;min-height:1em}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
+.room{font-weight:700;color:var(--ac)}
+.empty{color:var(--mu);padding:16px 0}
+input.search{margin-bottom:8px}
+.note{font-size:.8rem;color:var(--mu)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+[hidden]{display:none!important}
+#pwcard,#emcard{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));max-height:88vh;overflow:auto;z-index:50;margin:0;box-shadow:0 0 0 100vmax rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.35)}
+.mh{display:flex;justify-content:space-between;align-items:center}
+.x{padding:4px 10px;line-height:1}
+.find{text-align:center;margin:4px 0 14px;font-size:1.3rem;color:var(--ac)}
+button{min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input{min-height:44px}
+.row input{min-width:0}
+@media(max-width:640px){
+  header{padding:14px 12px 4px}
+  main{padding:6px 12px 32px}
+  h1{font-size:1.35rem}
+  .top{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .top>div:first-child{grid-column:1/-1}
+  .top>button{width:100%;padding:10px 8px}
+  .card{padding:14px}
+  table{min-width:0}
+  .tablewrap{overflow:visible}
+  table,thead,tbody{display:block}
+  thead tr{display:flex;justify-content:flex-end;border:0;padding:0;margin:0 0 8px;background:none}
+  th{display:none}
+  th:nth-child(3){display:block;border:0;padding:0;font-size:.9rem}
+  #sortBtn{min-height:44px;min-width:56px;font-size:1.2rem!important;padding:6px 14px!important}
+  tbody tr{display:block;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--bg)}
+  td{display:flex;gap:10px;padding:5px 0;border:0;align-items:baseline}
+  td::before{content:attr(data-label);color:var(--mu);font-size:.75rem;text-transform:uppercase;min-width:60px;flex-shrink:0}
+  td[data-label=""]::before{display:none}
+  td.room{font-size:1.2rem}
+  td[data-label=""]{gap:8px;padding-top:8px}
+  td button{flex:1;min-height:44px;padding:10px 14px!important;font-size:1rem!important;margin:0!important}
+  .x{min-width:44px}
+  #save,#cancelEdit,#emSave,#chg,#doLogin,#addc,#emAdd{width:100%;margin-left:0!important}
+  .row{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Khatri Family Welcomes You</h1>
+  <div class="top">
+    <div><div class="sub">Shawn Elizey, Jabalpur</div></div>
+    <button id="loginBtn" type="button">Login</button>
+    <button id="emBtn" class="sec" type="button">Contact</button>
+    <button id="backBtn" class="sec" type="button" hidden>← Back to Guest List</button>
+    <button id="pwBtn" class="sec" type="button" hidden>Change Password</button>
+    <button id="logoutBtn" class="sec" type="button" hidden>Logout</button>
+  </div>
+</header>
+<main>
+  <div id="modeNote" class="card" hidden style="border-color:var(--red)"><span class="note" id="modeText"></span></div>
+  <div id="gate" class="card" hidden>
+    <strong>Staff Login</strong>
+    <p id="gateMsg" class="note"></p>
+  </div>
+  <div id="emcard" class="card" hidden>
+    <div class="mh"><strong>Emergency Contact</strong><button id="emClose" class="sec x" type="button" aria-label="Close">✕</button></div>
+    <div id="emList"></div>
+    <div id="emEdit" hidden>
+      <div id="emRows"></div>
+      <button id="emAdd" class="sec" type="button" style="margin-top:8px">+ Add contact</button>
+      <div class="err" id="emMsg"></div>
+      <button id="emSave" type="button" style="margin-top:8px">Save</button>
+    </div>
+  </div>
+  <div id="login" class="card" hidden>
+    <strong>Admin Login</strong>
+    <label for="lu">Username</label>
+    <input id="lu" autocomplete="username">
+    <label for="lp">Password</label>
+    <input id="lp" type="password" autocomplete="current-password">
+    <div class="err" id="loginErr"></div>
+    <button id="doLogin" type="button" style="margin-top:8px">Login</button>
+  </div>
+  <div id="admin" class="card" hidden>
+    <strong><span id="formTitle">Add Guest</span> <span class="note">(Admin only)</span></strong>
+    <label for="main">Main Guest Name</label>
+    <input id="main" autocomplete="off" placeholder="e.g. Rahul Sharma">
+    <label>Accompanying Guests (same room)</label>
+    <div id="comps"></div>
+    <button class="sec" id="addc" type="button" style="margin-top:8px">+ Add accompanying guest</button>
+    <label for="room">Room No.</label>
+    <input id="room" autocomplete="off" placeholder="e.g. 204">
+    <div class="err" id="err"></div>
+    <button id="save" type="button" style="margin-top:8px">Save Guest</button>
+    <button id="cancelEdit" class="sec" type="button" style="margin-top:8px;margin-left:8px" hidden>Cancel</button>
+  </div>
+
+  <div id="pwcard" class="card" hidden>
+    <div class="mh"><strong>Change Username / Password</strong><button id="pwClose" class="sec x" type="button" aria-label="Close">✕</button></div>
+    <div class="err" id="defWarn" hidden>You are using the default password. Please change it now.</div>
+    <label for="cp">Current password</label>
+    <input id="cp" type="password" autocomplete="current-password">
+    <label for="nu">Username</label>
+    <input id="nu" autocomplete="off">
+    <label for="np">New password (min 6 characters)</label>
+    <input id="np" type="password" autocomplete="new-password">
+    <div class="err" id="pwMsg"></div>
+    <button id="chg" type="button" style="margin-top:8px">Update</button>
+  </div>
+  <div class="card" id="listcard">
+    <h2 class="find" id="findH">Find your room here !</h2>
+    <input class="search" id="q" placeholder="Type your name here...">
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Guest Name</th><th>Accompanying People</th><th>Room <button id="sortBtn" class="sec" type="button" title="Sorted ascending – tap for descending" aria-label="Sort rooms ascending or descending" style="padding:2px 8px;margin-left:4px;font-size:.95rem">⇅</button></th><th id="actth"></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" hidden>No guests added yet.</div>
+  </div>
+  <div class="note" id="roleNote"></div>
+</main>
+<script>
+(function(){
+  var guests=[], isAdmin=false, col=null, view='home', ready=false, authed=false, curUser='', usingDefault=false, dbh=null, showPw=false, showEm=false, em=null, editId=null, sortAsc=true;
+  function route(){
+    view=(location.hash==='#staff')?'staff':'home';
+    var st=view==='staff';
+    $('loginBtn').hidden=st;
+    $('backBtn').hidden=!st;
+    var ok=st&&isAdmin&&authed;
+    $('admin').hidden=!ok;
+    $('pwcard').hidden=!(ok&&showPw);
+    $('pwBtn').hidden=!ok;
+    $('emcard').hidden=!showEm;
+    $('emEdit').hidden=!ok;
+    renderEm();
+    $('login').hidden=!(st&&isAdmin&&!authed);
+    $('logoutBtn').hidden=!ok;
+    $('defWarn').hidden=!usingDefault;
+    if(ok&&!$('nu').value)$('nu').value=curUser;
+    $('gate').hidden=!(st&&!isAdmin);
+    $('listcard').hidden=st&&!ok;
+    $('findH').hidden=st;
+    $('gateMsg').textContent=ready?'Admin access required. Sign in to your claude.ai account with admin (Owner/Editor) access, then reload this page.':'Checking sign-in…';
+    $('roleNote').textContent=st?(isAdmin?'You are signed in as admin.':''):'View only. Only admins can add or remove guests.';
+    render();
+  }
+  var $=function(id){return document.getElementById(id)};
+  var norm=function(s){return String(s||'').trim().replace(/\s+/g,' ').toLowerCase()};
+
+  function compInput(v){
+    var d=document.createElement('div');d.className='row';
+    var i=document.createElement('input');i.placeholder='Accompanying guest name';i.value=v||'';i.autocomplete='off';
+    i.addEventListener('input',validate);
+    var b=document.createElement('button');b.type='button';b.className='del';b.textContent='✕';
+    b.onclick=function(){d.remove();validate()};
+    d.appendChild(i);d.appendChild(b);$('comps').appendChild(d);
+  }
+
+  // Returns {errors:[], badMain, badRoom, badComps:Set(index)}
+  function validate(){
+    var errs=[], res={main:false,room:false,comps:[]};
+    var m=$('main').value, r=$('room').value;
+    var inputs=Array.prototype.slice.call($('comps').querySelectorAll('input'));
+    var comps=inputs.map(function(i){return i.value});
+    var used={}, usedRooms={};
+    guests.forEach(function(g){
+      if(g.id===editId)return;usedRooms[norm(g.room)]=g;
+      [g.main].concat(g.companions||[]).forEach(function(n){used[norm(n)]=g});
+    });
+    if(norm(r)&&usedRooms[norm(r)]){res.room=true;errs.push('Room '+r.trim()+' is already allotted to '+usedRooms[norm(r)].main+'.')}
+    var seen={};
+    var all=[m].concat(comps);
+    all.forEach(function(n,idx){
+      var k=norm(n); if(!k)return;
+      var bad=false;
+      if(used[k]){bad=true;errs.push('"'+n.trim()+'" is already listed in room '+used[k].room+'.')}
+      else if(seen[k]){bad=true;errs.push('"'+n.trim()+'" is repeated in this entry.')}
+      seen[k]=1;
+      if(idx===0)res.main=bad;else res.comps[idx-1]=bad;
+    });
+    $('main').classList.toggle('bad',res.main);
+    $('room').classList.toggle('bad',res.room);
+    inputs.forEach(function(i,n){i.classList.toggle('bad',!!res.comps[n])});
+    $('err').textContent=errs.join(' ');
+    res.errors=errs;res.compVals=comps;
+    return res;
+  }
+
+  function render(){
+    var q=norm($('q').value), tb=$('rows');
+    tb.textContent='';
+    var list=guests.filter(function(g){
+      if(!q)return true;
+      return norm(g.main+' '+(g.companions||[]).join(' ')+' '+g.room).indexOf(q)>-1;
+    }).sort(function(a,b){var c=String(a.room).localeCompare(String(b.room),undefined,{numeric:true});return sortAsc?c:-c});
+    $('empty').hidden=list.length>0;
+    $('empty').textContent=guests.length?'No matches.':'No guests added yet.';
+    list.forEach(function(g){
+      var tr=document.createElement('tr');
+      var a=document.createElement('td');a.textContent=g.main;
+      var b=document.createElement('td');b.textContent=(g.companions&&g.companions.length)?g.companions.join(', '):'—';
+      var c=document.createElement('td');c.className='room';c.textContent=g.room;
+      var d=document.createElement('td');
+      if(isAdmin&&authed&&view==='staff'){
+        var ed=document.createElement('button');ed.className='sec';ed.style.cssText='padding:6px 10px;font-size:.85rem;margin-right:6px';ed.textContent='Edit';ed.onclick=function(){startEdit(g)};d.appendChild(ed);
+        var x=document.createElement('button');x.className='del';x.textContent='Remove';
+        x.onclick=function(){if(x.dataset.s==='1'){col.doc(g.id).delete().catch(function(e){alert2(e)})}else{x.dataset.s='1';x.textContent='Confirm?';setTimeout(function(){x.dataset.s='';x.textContent='Remove'},3000)}};
+        d.appendChild(x);
+      }
+      a.setAttribute('data-label','Guest');b.setAttribute('data-label','With');c.setAttribute('data-label','Room');d.setAttribute('data-label','');
+      tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);tr.appendChild(d);tb.appendChild(tr);
+    });
+    $('actth').textContent=(isAdmin&&authed&&view==='staff')?'Action':'';
+    if($('main').value||$('room').value)validate();
+  }
+  function alert2(e){$('err').textContent='Could not save: '+((e&&e.message)||'permission denied')}
+
+  function save(){
+    var r=validate();
+    if(!norm($('main').value)){$('main').classList.add('bad');$('err').textContent='Main guest name is required.';return}
+    if(!norm($('room').value)){$('room').classList.add('bad');$('err').textContent='Room number is required.';return}
+    if(r.errors.length)return; // red marks stay visible
+    var comps=r.compVals.map(function(s){return s.trim().replace(/\s+/g,' ')}).filter(Boolean);
+    $('save').disabled=true;
+    var pl={main:$('main').value.trim().replace(/\s+/g,' '),companions:comps,room:$('room').value.trim(),ts:Date.now()};(editId?col.doc(editId).set(pl):col.add(pl))
+      .then(function(){endEdit();$('err').textContent=''})
+      .catch(alert2).then(function(){$('save').disabled=false});
+  }
+
+  $('main').addEventListener('input',validate);
+  $('room').addEventListener('input',validate);
+  $('q').addEventListener('input',render);
+  $('addc').onclick=function(){compInput('')};
+  $('save').onclick=save;
+  $('cancelEdit').onclick=endEdit;
+  $('sortBtn').onclick=function(){sortAsc=!sortAsc;this.title=sortAsc?'Sorted ascending – tap for descending':'Sorted descending – tap for ascending';render()};
+  function startEdit(g){
+    editId=g.id;$('main').value=g.main||'';$('room').value=g.room||'';$('comps').textContent='';
+    (g.companions||[]).forEach(compInput);
+    $('formTitle').textContent='Edit Guest';$('save').textContent='Update Guest';$('cancelEdit').hidden=false;
+    validate();$('admin').scrollIntoView({behavior:'smooth'});
+  }
+  function endEdit(){
+    editId=null;$('main').value='';$('room').value='';$('comps').textContent='';$('err').textContent='';
+    $('formTitle').textContent='Add Guest';$('save').textContent='Save Guest';$('cancelEdit').hidden=true;validate();
+  }
+  $('loginBtn').onclick=function(){location.hash='staff'};
+  $('backBtn').onclick=function(){location.hash='home'};
+  $('logoutBtn').onclick=function(){authed=false;token='';curUser='';showPw=false;route()};
+  $('pwBtn').onclick=function(){showPw=!showPw;if(showPw)showEm=false;route()};
+  $('emBtn').onclick=function(){showEm=!showEm;if(showEm)showPw=false;route()};
+  $('emClose').onclick=function(){showEm=false;route()};
+  function emItems(){
+    if(!em)return [];
+    if(Array.isArray(em.list))return em.list.filter(function(c){return c&&c.phone});
+    return em.phone?[{name:em.name||'',phone:em.phone}]:[];
+  }
+  function telOK(p){return /^[\d+\-\s()]{5,20}$/.test(p)}
+  function emRow(c){
+    var d=document.createElement('div');d.className='row';
+    var n=document.createElement('input');n.placeholder='Name';n.value=c.name||'';n.className='en';n.autocomplete='off';
+    var p=document.createElement('input');p.type='tel';p.placeholder='Phone number';p.value=c.phone||'';p.className='ep';p.autocomplete='off';
+    var b=document.createElement('button');b.type='button';b.className='del';b.textContent='✕';b.onclick=function(){d.remove()};
+    var r=document.createElement('input');r.placeholder='Note, e.g. Cab Driver, Hotel, Room Service';r.value=c.role||'';r.className='er';r.maxLength=60;r.autocomplete='off';r.style.flex='1 1 100%';d.style.flexWrap='wrap';
+    d.appendChild(n);d.appendChild(p);d.appendChild(b);d.appendChild(r);$('emRows').appendChild(d);
+  }
+  function renderEm(){
+    var items=emItems(),L=$('emList');L.textContent='';
+    if(!items.length){var e=document.createElement('p');e.className='note';e.textContent='Not set yet';L.appendChild(e)}
+    items.forEach(function(c){
+      var w=document.createElement('div');w.style.margin='12px 0';
+      var n=document.createElement('div');n.style.fontSize='1.1rem';n.textContent=c.name||'';
+      var rl=document.createElement('div');rl.className='note';rl.textContent=c.role||'';
+      var a=document.createElement('a');a.style.cssText='font-size:1.25rem;font-weight:700;color:var(--ac)';a.textContent=c.phone;
+      var p=String(c.phone);if(telOK(p))a.href='tel:'+p.replace(/[^\d+]/g,'');
+      w.appendChild(n);if(c.role)w.appendChild(rl);w.appendChild(a);L.appendChild(w);
+    });
+    if(!$('emRows').contains(document.activeElement)){$('emRows').textContent='';(items.length?items:[{}]).forEach(emRow)}
+  }
+  $('emAdd').onclick=function(){emRow({})};
+  $('emSave').onclick=function(){
+    var m=$('emMsg'),list=[],bad=false;m.textContent='';
+    Array.prototype.forEach.call($('emRows').querySelectorAll('.row'),function(r){
+      var n=r.querySelector('.en').value.trim(),p=r.querySelector('.ep').value.trim(),rl=r.querySelector('.er').value.trim();
+      if(!n&&!p)return;
+      if(!n||!telOK(p)){bad=true;return}
+      list.push({name:n,role:rl,phone:p});
+    });
+    if(bad){m.textContent='Each contact needs a name and a valid phone number.';return}
+    dbh.doc('contact/emergency').set({list:list}).then(function(){m.textContent='Saved.'}).catch(function(){m.textContent='Could not save.'});
+  };
+  $('pwClose').onclick=function(){showPw=false;route()};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(showPw||showEm)){showPw=false;showEm=false;route()}});
+  function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+  function sha(s){
+    if(window.crypto&&crypto.subtle&&window.TextEncoder)return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(hex);
+    var h1=0xdeadbeef,h2=0x41c6ce57;
+    for(var i=0;i<s.length;i++){var ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+    h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+    return Promise.resolve('x'+(4294967296*(2097151&h2)+(h1>>>0)).toString(16));
+  }
+  var token='';
+  function api(path,method,body){
+    var o={method:method||'GET',headers:{'Content-Type':'application/json'},cache:'no-store'};
+    if(token)o.headers.Authorization='Bearer '+token;
+    if(body)o.body=JSON.stringify(body);
+    return fetch(path,o).then(function(r){
+      return r.json().catch(function(){return {}}).then(function(j){
+        if(!r.ok){var e=new Error(j.error||'Request failed');e.status=r.status;throw e}
+        return j;
+      });
+    });
+  }
+  function verify(u,p){
+    return api('/.netlify/functions/api?a=login','POST',{username:u,password:p}).then(function(j){token=j.token;return {ok:true,def:!!j.isDefault}})
+      .catch(function(e){if(e.status===401)return {ok:false};throw e});
+  }
+  function doLogin(){
+    var u=$('lu').value.trim(),p=$('lp').value;$('loginErr').textContent='';
+    if(!dbh){$('loginErr').textContent='Login is unavailable right now.';return}
+    verify(u,p).then(function(r){
+      if(r.ok){authed=true;curUser=u;usingDefault=r.def;showPw=r.def;$('lp').value='';route()}
+      else $('loginErr').textContent='Wrong username or password.';
+    }).catch(function(e){$('loginErr').textContent='Could not reach the login service ('+(e.status?('error '+e.status):'no response')+'). The site setup on Netlify is incomplete: open /.netlify/functions/api?a=data on your site to check.'});
+  }
+  $('doLogin').onclick=doLogin;
+  $('lp').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+  $('chg').onclick=function(){
+    var cur=$('cp').value,nu=$('nu').value.trim(),np=$('np').value,m=$('pwMsg');m.textContent='';
+    if(!nu){m.textContent='Username is required.';return}
+    if(np.length<6){m.textContent='New password must be at least 6 characters.';return}
+    api('/.netlify/functions/api?a=password','POST',{current:cur,username:nu,newPassword:np}).then(function(j){
+      token=j.token;curUser=nu;usingDefault=false;$('cp').value='';$('np').value='';route();m.textContent='Saved. Use the new login next time.';
+    }).catch(function(e){m.textContent=e.status===401?'Current password is wrong.':(e.message||'Could not save. Please try again.')});
+  };
+  window.addEventListener('hashchange',route);
+  route();
+
+  // Connect to shared database + admin check
+  function remote(){
+    var gs=[],cs=null,subsG=[],subsC=[];
+    function push(){
+      subsG.forEach(function(f){f({docs:gs.map(function(g){return {id:g.id,data:function(){return g}}})})});
+      subsC.forEach(function(f){f({exists:!!cs,data:function(){return cs}})});
+    }
+    function refresh(){
+      return api('/.netlify/functions/api?a=data').then(function(j){gs=j.guests||[];cs={list:j.contacts||[]};$('modeNote').hidden=true;push()})
+        .catch(function(e){$('modeText').textContent='Cannot reach the server ('+(e.status?('error '+e.status):'no response')+'). '+(e.status===404?'The data service was not found: the netlify folder or package.json is probably missing from the deploy. ':e.status>=500?'The data service failed: check Netlify > Logs > Functions. ':'Check your internet connection. ')+'The list shown may be out of date.';$('modeNote').hidden=false});
+    }
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
+    setInterval(function(){if(!document.hidden)refresh()},15000);
+    function mut(pr){return pr.then(function(j){if(j.guests){gs=j.guests;push()}return j})}
+    return {refresh:refresh,
+      collection:function(){return {
+        onSnapshot:function(cb){subsG.push(cb)},
+        add:function(o){return mut(api('/.netlify/functions/api?a=guests','POST',o))},
+        doc:function(id){return {
+          set:function(o){o.id=id;return mut(api('/.netlify/functions/api?a=guests','POST',o))},
+          delete:function(){return mut(api('/.netlify/functions/api?a=guests&id='+encodeURIComponent(id),'DELETE'))}
+        }}
+      }},
+      doc:function(){return {
+        onSnapshot:function(cb){subsC.push(cb)},
+        set:function(o){return api('/.netlify/functions/api?a=contacts','PUT',{list:o.list}).then(function(j){cs={list:j.contacts};push()})}
+      }}
+    };
+  }
+  (function(){
+    dbh=remote();col=dbh.collection();
+    isAdmin=true; // the login screen gates the admin tools; the server checks the token on every change
+    dbh.doc('contact').onSnapshot(function(s){em=s.exists?s.data():null;route()});
+    col.onSnapshot(function(s){guests=s.docs.map(function(d){return d.data()});render()});
+    ready=true;route();
+    dbh.refresh();
+  })();
+})();
+</script>
+</body>
+</html>
